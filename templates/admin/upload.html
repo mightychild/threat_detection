@@ -1,0 +1,57 @@
+
+{% extends "base.html" %}
+{% block title %}Upload Logs - ThreatGuard{% endblock %}
+{% block content %}
+
+<div style="margin-bottom: 30px;">
+    <h3 style="font-weight: 700;">Upload Activity Logs</h3>
+    <p style="color: #94a3b8;">Upload CSV files containing staff activity data for AI analysis</p>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-upload"></i> Upload CSV File
+            </div>
+            <div class="card-body" style="padding: 30px;">
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label">Select CSV File</label>
+                        <input type="file" name="log_file" class="form-control" accept=".csv" required>
+                        <small style="color: #94a3b8;">File must have columns: user_id, activity_type, timestamp, details</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-cloud-upload"></i> Upload & Run Detection
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> CSV Format
+            </div>
+            <div class="card-body">
+                <p style="color: #94a3b8;">Your CSV file should look like this:</p>
+                <pre style="background: #0f172a; color: #e2e8f0; padding: 15px; border-radius: 10px; font-size: 12px; overflow-x: auto;">
+user_id,activity_type,timestamp,details
+2,logon,2024-03-10 09:00:00,"{""ip"":""192.168.1.100""}"
+2,file_access,2024-03-10 09:15:00,"{""file"":""/hr/records/"",""action"":""read""}"
+2,file_access,2024-03-10 23:58:00,"{""file"":""/finance/salary.xlsx"",""action"":""download""}"
+2,usb,2024-03-10 23:59:00,"{""device"":""USB Drive"",""action"":""connect""}"
+3,logon,2024-03-10 08:30:00,"{""ip"":""192.168.1.101""}"
+3,email,2024-03-10 14:00:00,"{""to"":""external@mail.com"",""attachments"":1}"
+                </pre>
+                <p style="color: #94a3b8; margin-top: 10px;">
+                    <strong>activity_type</strong> can be: logon, file_access, email, usb, http<br>
+                    <strong>details</strong> should be in JSON format
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

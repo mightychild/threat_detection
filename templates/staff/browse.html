@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Browse{% endblock %}
+{% block content %}
+<a href="{{ url_for('staff.dashboard') }}" style="color: #94a3b8; text-decoration: none;">← Back</a>
+<h3 style="font-weight: 700; margin-top: 10px;">Browse Website</h3>
+
+<div class="card" style="margin-top: 20px;">
+    <div class="card-body" style="padding: 25px;">
+        <form method="POST">
+            <div class="mb-3">
+                <label class="form-label">Enter URL</label>
+                <input type="text" name="url" class="form-control" placeholder="portal.company.com" required>
+            </div>
+            <div style="display: flex; gap: 8px; margin-bottom: 15px;">
+                <button type="button" onclick="this.form.url.value='portal.company.com'; this.form.submit();" class="btn btn-sm btn-outline-custom">Company Portal</button>
+                <button type="button" onclick="this.form.url.value='docs.company.com'; this.form.submit();" class="btn btn-sm btn-outline-custom">Docs</button>
+                <button type="button" onclick="this.form.url.value='file-sharing-site.com'; this.form.submit();" class="btn btn-sm btn-outline-custom" style="border-color: #ef4444; color: #ef4444;">File Share</button>
+                <button type="button" onclick="this.form.url.value='personal-cloud.com'; this.form.submit();" class="btn btn-sm btn-outline-custom" style="border-color: #ef4444; color: #ef4444;">Personal Cloud</button>
+            </div>
+            <button type="submit" class="btn btn-primary">Browse</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

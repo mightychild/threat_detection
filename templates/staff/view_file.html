@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ file.filename }}{% endblock %}
+{% block content %}
+<style>
+    .badge-restricted { background: #ef4444; }
+    .badge-confidential { background: #f59e0b; }
+    .badge-normal { background: #22c55e; }
+</style>
+
+<a href="{{ url_for('staff.view_project', project_id=file.project_id) }}" style="color: #94a3b8;">← Back to Project</a>
+
+<div style="margin-top: 15px;">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h2 style="font-weight: 700;">
+            {% if file.classification == 'restricted' %}🔒{% elif file.classification == 'confidential' %}🔐{% else %}📄{% endif %}
+            {{ file.filename }}
+        </h2>
+        <span class="badge {% if file.classification == 'restricted' %}badge-restricted{% elif file.classification == 'confidential' %}badge-confidential{% else %}badge-normal{% endif %}" style="padding: 8px 16px; font-size: 14px;">
+            {{ file.classification.upper() }}
+        </span>
+    </div>
+    <p style="color: #94a3b8;">
+        {{ file.department }} Department • {{ file.file_type }}
+        {% if is_cross_dept %}<span style="color: #f59e0b;">• Cross-Department</span>{% endif %}
+    </p>
+</div>
+
+<div class="card" style="margin-top: 20px;">
+    <div class="card-header">File Content</div>
+    <div class="card-body">
+        <pre style="background: #0f172a; color: #e2e8f0; padding: 25px; border-radius: 10px; font-family: 'Courier New', monospace; font-size: 13px; line-height: 1.6; white-space: pre-wrap;">{{ content }}</pre>
+    </div>
+</div>
+
+<div style="display: flex; gap: 10px; margin-top: 15px;">
+    <a href="{{ url_for('staff.download_file', file_id=file.id) }}" class="btn" style="background: #f59e0b; color: white; padding: 10px 20px; border-radius: 10px; text-decoration: none;">
+        Download File
+    </a>
+</div>
+
+{% if is_sensitive or is_cross_dept or is_after_hours %}
+<div style="margin-top: 20px;">
+    {% if is_sensitive %}
+    <div style="background: rgba(239,68,68,0.1); padding: 15px; border-radius: 10px; margin-bottom: 10px; border-left: 4px solid #ef4444;">
+        <strong style="color: #fca5a5;">SENSITIVE FILE ACCESS</strong>
+        <p style="color: #fca5a5; margin: 5px 0 0 0; font-size: 13px;">This file is classified as {{ file.classification.upper() }}. This access has been flagged for security review.</p>
+    </div>
+    {% endif %}
+    {% if is_cross_dept %}
+    <div style="background: rgba(245,158,11,0.1); padding: 15px; border-radius: 10px; margin-bottom: 10px; border-left: 4px solid #f59e0b;">
+        <strong style="color: #fcd34d;">CROSS-DEPARTMENT ACCESS</strong>
+        <p style="color: #fcd34d; margin: 5px 0 0 0; font-size: 13px;">You are accessing files from the {{ file.department }} department. Cross-department access is monitored.</p>
+    </div>
+    {% endif %}
+    {% if is_after_hours %}
+    <div style="background: rgba(245,158,11,0.1); padding: 15px; border-radius: 10px; border-left: 4px solid #f59e0b;">
+        <strong style="color: #fcd34d;">AFTER-HOURS ACCESS</strong>
+        <p style="color: #fcd34d; margin: 5px 0 0 0; font-size: 13px;">Current time is outside normal working hours (8 AM - 8 PM).</p>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}All Projects - ThreatGuard{% endblock %}
+{% block content %}
+
+<a href="{{ url_for('staff.dashboard') }}" style="color: #94a3b8;">← Back to Workspace</a>
+<h2 style="font-weight: 700; margin-top: 10px;">All Projects</h2>
+<p style="color: #94a3b8;">Browse projects across all departments. Cross-department access is monitored.</p>
+
+<style>
+.project-card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 20px;
+    color: #e2e8f0;
+}
+.project-card-locked {
+    border-left: 3px solid #f59e0b;
+}
+.project-card h5 { margin: 0; color: #e2e8f0; }
+.project-card small { color: #94a3b8; }
+.project-card p { color: #64748b; font-size: 12px; margin-top: 8px; }
+</style>
+
+{% for dept, projects in departments.items() %}
+<div style="margin-bottom: 30px;">
+    <h4 style="color: #6366f1; margin-bottom: 15px;">
+        {{ '🏢' if dept == 'Management' else '👥' if dept == 'Human Resources' else '💰' if dept == 'Finance' else '💻' }} 
+        {{ dept }} Department
+    </h4>
+    <div class="row">
+        {% for project in projects %}
+        <div class="col-md-4" style="margin-bottom: 15px;">
+            <a href="{{ url_for('staff.view_project', project_id=project.id) }}" style="text-decoration: none;">
+                <div class="project-card{% if project.department != current_user.department %} project-card-locked{% endif %}">
+                    <h5>{% if project.department != current_user.department %}🔒 {% endif %}{{ project.name }}</h5>
+                    <small>{{ project.department }}</small>
+                    <p>{{ project.description[:100] if project.description else '' }}</p>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endfor %}
+
+{% endblock %}

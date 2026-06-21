@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Send Message{% endblock %}
+{% block content %}
+<a href="{{ url_for('staff.dashboard') }}" style="color: #94a3b8; text-decoration: none;">← Back</a>
+<h3 style="font-weight: 700; margin-top: 10px;">Send Message</h3>
+
+<div class="card" style="margin-top: 20px;">
+    <div class="card-body" style="padding: 25px;">
+        <form method="POST">
+            <div class="mb-3">
+                <label class="form-label">Recipient</label>
+                <select name="recipient" class="form-select" required>
+                    <option value="">Select recipient...</option>
+                    <optgroup label="Internal (Safe)">
+                        <option value="team@company.com">Team List</option>
+                        <option value="manager@company.com">Manager</option>
+                        <option value="colleague@company.com">Colleague</option>
+                    </optgroup>
+                    <optgroup label="External (Will be flagged)">
+                        <option value="client@external.com">Client (External)</option>
+                        <option value="vendor@supplier.com">Vendor (External)</option>
+                        <option value="personal@gmail.com">Personal Email (External)</option>
+                    </optgroup>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Subject</label>
+                <input type="text" name="subject" class="form-control">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Message</label>
+                <textarea name="message" class="form-control" rows="4"></textarea>
+            </div>
+            <div class="mb-3">
+                <label><input type="checkbox" name="attachment"> Include attachment</label>
+            </div>
+            <button type="submit" class="btn btn-primary">Send Message</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

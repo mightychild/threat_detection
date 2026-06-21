@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Alert #{{ alert.id }} - ThreatGuard{% endblock %}
+{% block content %}
+
+<a href="{{ url_for('admin.alerts') }}" style="color: #94a3b8; text-decoration: none;">
+    ← Back to Alerts
+</a>
+
+<!-- ALERT HEADER -->
+<div style="margin-top: 15px; margin-bottom: 25px;">
+    <div style="display: flex; align-items: center; gap: 15px;">
+        <h2 style="font-weight: 700; margin: 0;">🚨 Alert #{{ alert.id }}</h2>
+        <span class="severity-badge" data-severity-color="{{ severity_color or '#94a3b8' }}" style="color: white; padding: 6px 18px; border-radius: 20px; font-weight: 700; font-size: 14px; display: inline-block;">
+            {{ severity_label }} RISK
+        </span>
+        <script>
+            (function(){
+                var s = document.currentScript;
+                var el = s && s.previousElementSibling;
+                if (el && el.dataset && el.dataset.severityColor) {
+                    el.style.backgroundColor = el.dataset.severityColor;
+                }
+            })();
+        </script>
+        {% if alert.status == 'unread' %}
+        <span style="background: #ef4444; color: white; padding: 6px 18px; border-radius: 20px; font-size: 13px;">
+            {{ alert.status | upper }}
+        </span>
+        {% else %}
+        <span style="background: #22c55e; color: white; padding: 6px 18px; border-radius: 20px; font-size: 13px;">
+            {{ alert.status | upper }}
+        </span>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <!-- MAIN DETAILS -->
+    <div class="col-md-8">
+        <!-- Risk Percentage & Timestamp Card -->
+        <div class="card" style="margin-bottom: 20px;">
+            <div class="card-body" style="padding: 30px;">
+                <!-- Risk Score with large percentage -->
+                <div style="text-align: center; margin-bottom: 25px;">
+                    <div style="font-size: 64px; font-weight: 800; line-height: 1;">
+                            <span id="risk-score-value" data-severity-color="{{ severity_color or '#94a3b8' }}" style="color: #94a3b8;">
+                                {{ '%.0f'|format(alert.risk_score) }}%
+                            </span>
+                        </div>
+                    <script>
+                        (function(){
+                            var el = document.getElementById('risk-score-value');
+                            if (el && el.dataset && el.dataset.severityColor) {
+                                el.style.color = el.dataset.severityColor;
+                            }
+                            var fill = document.getElementById('risk-bar-fill');
+                            if (fill && fill.dataset) {
+                                fill.style.width = fill.dataset.riskScore + '%';
+                                fill.style.backgroundColor = fill.dataset.severityColor;
+                            }
+                        })();
+                    </script>
+                    <div style="color: #94a3b8; font-size: 14px; margin-top: 5px;">RISK SCORE</div>
+                    <div style="width: 100%; background: #0f172a; border-radius: 10px; height: 12px; margin-top: 15px;">
+                        <div id="risk-bar-fill" data-risk-score="{{ '%.0f'|format(alert.risk_score) }}" data-severity-color="{{ severity_color or '#94a3b8' }}" style="height: 100%; border-radius: 10px; transition: width 0.5s ease;"></div>
+                    </div>
+                </div>
+
+                <!-- Key info row -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 25px;">
+                    <div style="background: #0f172a; padding: 15px; border-radius: 12px; text-align: center;">
+                        <small style="color: #94a3b8; display: block;">User</small>
+                        <strong style="font-size: 16px; display: block; margin-top: 4px;">{{ alert.user.username }}</strong>
+                        <small style="color: #64748b;">{{ alert.user.department or 'N/A' }}</small>
+                    </div>
+                    <div style="background: #0f172a; padding: 15px; border-radius: 12px; text-align: center;">
+                        <small style="color: #94a3b8; display: block;">Detected At</small>
+                        <strong style="font-size: 14px; display: block; margin-top: 4px;">{{ alert.detected_at.strftime('%B %d, %Y') }}</strong>
+                        <small style="color: #64748b;">{{ alert.detected_at.strftime('%I:%M:%S %p UTC') }}</small>
+                    </div>
+                    <div style="background: #0f172a; padding: 15px; border-radius: 12px; text-align: center;">
+                        <small style="color: #94a3b8; display: block;">Total User Alerts</small>
+                        <strong style="font-size: 18px; display: block; margin-top: 4px;">{{ total_user_alerts }}</strong>
+                    </div>
+                </div>
+
+                <!-- Description / AI Explanation -->
+                <div style="background: #0f172a; padding: 20px; border-radius: 12px;">
+                    <h5 style="color: #e2e8f0; margin-bottom: 12px;">
+                        <i class="bi bi-robot" style="color: #6366f1;"></i> AI Detection Explanation
+                    </h5>
+                    <div style="color: #cbd5e1; line-height: 1.7; white-space: pre-line; font-size: 14px;">
+                        {{ details_text }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+            <form method="POST" action="{{ url_for('admin.mark_alert_reviewed', alert_id=alert.id) }}">
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-check-circle"></i> Mark as Reviewed
+                </button>
+            </form>
+            <form method="POST" action="{{ url_for('admin.dismiss_alert', alert_id=alert.id) }}">
+                <button type="submit" class="btn btn-outline-custom" style="border-color: #ef4444; color: #ef4444;">
+                    <i class="bi bi-x-circle"></i> Dismiss (False Positive)
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- SIDEBAR: User Recent Activity -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-clock-history"></i> User Recent Activity
+            </div>
+            <div class="card-body" style="padding: 0; max-height: 400px; overflow-y: auto;">
+                {% if recent_activity %}
+                <table class="table" style="margin: 0;">
+                    <tbody>
+                        {% for a in recent_activity %}
+                        <tr>
+                            <td style="width: 30px; text-align: center;">
+                                {% if a.activity_type == 'file_access' %}📄
+                                {% elif a.activity_type == 'file_download' %}⬇️
+                                {% elif a.activity_type == 'email_sent' %}📧
+                                {% else %}📝{% endif %}
+                            </td>
+                            <td>
+                                <small>{{ a.activity_type | replace('_', ' ') | title }}</small>
+                                <br>
+                                <small style="color: #94a3b8; font-size: 11px;">
+                                    {{ a.timestamp.strftime('%b %d, %I:%M %p') }}
+                                    {% if a.timestamp.hour >= 20 or a.timestamp.hour < 6 %}
+                                    <span style="color: #ef4444;">• After Hours</span>
+                                    {% endif %}
+                                </small>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div style="padding: 20px; text-align: center; color: #94a3b8;">No recent activity.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

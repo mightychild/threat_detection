@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ThreatGuard{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --primary: #6366f1;
+            --sidebar-width: 260px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: var(--bg);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: var(--text);
+            min-height: 100vh;
+        }
+        
+        /* SIDEBAR */
+        .sidebar {
+            position: fixed;
+            top: 0; left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--card-bg);
+            border-right: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            z-index: 100;
+        }
+        .sidebar-brand {
+            padding: 22px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 12px;
+        }
+        .sidebar-brand .brand-icon {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, var(--primary), #818cf8);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; color: white;
+        }
+        .sidebar-brand .brand-text h5 {
+            margin: 0; font-weight: 700; font-size: 16px; color: var(--text);
+        }
+        .sidebar-brand .brand-text small {
+            color: var(--text-muted); font-size: 10px;
+        }
+        .sidebar-nav {
+            flex: 1; padding: 12px 14px; overflow-y: auto;
+        }
+        .sidebar-nav .nav-section {
+            font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px;
+            color: var(--text-muted); padding: 16px 14px 8px; font-weight: 700;
+        }
+        .sidebar-nav .nav-link {
+            color: var(--text-muted); padding: 10px 14px; border-radius: 10px;
+            display: flex; align-items: center; gap: 12px;
+            font-weight: 500; font-size: 14px; text-decoration: none;
+            transition: all 0.2s; margin-bottom: 2px;
+        }
+        .sidebar-nav .nav-link:hover {
+            background: rgba(99, 102, 241, 0.1); color: var(--text);
+        }
+        .sidebar-nav .nav-link.active {
+            background: linear-gradient(135deg, var(--primary), #4f46e5);
+            color: white; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+        .sidebar-nav .nav-link i { font-size: 18px; width: 20px; text-align: center; }
+        .sidebar-footer {
+            padding: 16px 20px; border-top: 1px solid var(--border);
+        }
+        .sidebar-footer .user-info {
+            display: flex; align-items: center; gap: 10px;
+        }
+        .sidebar-footer .user-avatar {
+            width: 38px; height: 38px; border-radius: 10px;
+            background: linear-gradient(135deg, #64748b, #475569);
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: 700; font-size: 15px;
+        }
+        .sidebar-footer .user-name {
+            font-weight: 600; font-size: 13px; display: block;
+        }
+        .sidebar-footer .user-role {
+            color: var(--text-muted); font-size: 11px;
+        }
+        
+        /* MAIN CONTENT */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 30px 35px;
+            min-height: 100vh;
+        }
+        
+        /* CARDS & STATS */
+        .card {
+            background: var(--card-bg); border: 1px solid var(--border);
+            border-radius: 16px; margin-bottom: 20px;
+        }
+        .card-header {
+            background: transparent; border-bottom: 1px solid var(--border);
+            color: var(--text); font-weight: 600; padding: 16px 22px;
+        }
+        .card-body { padding: 22px; }
+        .stat-card {
+            background: var(--card-bg); border: 1px solid var(--border);
+            border-radius: 16px; padding: 22px; height: 100%;
+        }
+        .stat-card h2 { font-weight: 700; margin: 5px 0 0 0; }
+        .stat-card small {
+            color: var(--text-muted); text-transform: uppercase;
+            font-size: 11px; letter-spacing: 1px; display: block;
+        }
+        
+        /* TABLES */
+        .table { color: var(--text); margin: 0; }
+        .table th { color: var(--text-muted); border-color: var(--border); font-size: 12px; }
+        .table td { border-color: rgba(51, 65, 85, 0.5); font-size: 14px; vertical-align: middle; }
+        .table tr:hover td { background: rgba(99, 102, 241, 0.03); }
+        
+        /* BUTTONS */
+        .btn-primary {
+            background: #6366f1; border: none; padding: 10px 20px;
+            border-radius: 10px; font-weight: 500; cursor: pointer; color: white; text-decoration: none;
+        }
+        .btn-primary:hover { background: #4f46e5; }
+        .btn-success {
+            background: #22c55e; border: none; padding: 10px 20px;
+            border-radius: 10px; color: white; font-weight: 500; cursor: pointer;
+        }
+        .btn-outline-custom {
+            border: 1px solid var(--border); color: var(--text);
+            padding: 10px 20px; border-radius: 10px; background: transparent; cursor: pointer;
+        }
+        
+        /* FORMS */
+        .form-control, .form-select {
+            background: var(--bg); border: 1px solid var(--border);
+            color: var(--text); padding: 10px 14px; border-radius: 8px; font-size: 14px;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+            outline: none; background: var(--bg); color: var(--text);
+        }
+        .form-label {
+            color: var(--text); font-weight: 500; font-size: 13px;
+            text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; display: block;
+        }
+        
+        /* BADGES */
+        .badge { padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+        
+        /* ALERTS */
+        .alert {
+            border: none; border-radius: 12px; font-size: 14px;
+            padding: 14px 20px; margin-bottom: 15px;
+        }
+        .alert-danger-custom { background: rgba(239,68,68,0.15); color: #fca5a5; }
+        .alert-success-custom { background: rgba(34,197,94,0.15); color: #86efac; }
+        .alert-warning-custom { background: rgba(245,158,11,0.15); color: #fcd34d; }
+        .alert-info-custom { background: rgba(99,102,241,0.15); color: #a5b4fc; }
+        
+        pre { white-space: pre-wrap; word-wrap: break-word; }
+    </style>
+</head>
+<body>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon"><i class="bi bi-shield-check"></i></div>
+            <div class="brand-text">
+                <h5>ThreatGuard</h5>
+                <small>AI Security Platform</small>
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            {% if current_user.role == 'admin' %}
+                <!-- ADMIN SIDEBAR -->
+                <div class="nav-section">Main</div>
+                <a href="{{ url_for('admin.dashboard') }}" class="nav-link {{ 'active' if request.endpoint == 'admin.dashboard' }}">
+                    <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                </a>
+                <a href="{{ url_for('admin.upload_logs') }}" class="nav-link {{ 'active' if request.endpoint == 'admin.upload_logs' }}">
+                    <i class="bi bi-upload"></i> Upload Logs
+                </a>
+                
+                <div class="nav-section">Management</div>
+                <a href="{{ url_for('admin.users') }}" class="nav-link {{ 'active' if request.endpoint in ['admin.users', 'admin.user_detail'] }}">
+                    <i class="bi bi-people-fill"></i> Staff Users
+                </a>
+                <a href="{{ url_for('admin.add_user') }}" class="nav-link {{ 'active' if request.endpoint == 'admin.add_user' }}">
+                    <i class="bi bi-person-plus-fill"></i> Add Staff
+                </a>
+                
+                <div class="nav-section">Security</div>
+                <a href="{{ url_for('admin.alerts') }}" class="nav-link {{ 'active' if request.endpoint in ['admin.alerts', 'admin.alert_detail'] }}">
+                    <i class="bi bi-bell-fill"></i> Alerts
+                </a>
+                
+            {% else %}
+                <!-- STAFF SIDEBAR -->
+                <div class="nav-section">Workspace</div>
+                <a href="{{ url_for('staff.dashboard') }}" class="nav-link {{ 'active' if request.endpoint == 'staff.dashboard' }}">
+                    <i class="bi bi-grid-1x2-fill"></i> My Workspace
+                </a>
+                
+                <div class="nav-section">Projects & Files</div>
+                <a href="{{ url_for('staff.projects') }}" class="nav-link {{ 'active' if request.endpoint == 'staff.projects' }}">
+                    <i class="bi bi-folder-fill"></i> All Projects
+                </a>
+                <a href="{{ url_for('staff.my_files') }}" class="nav-link {{ 'active' if request.endpoint == 'staff.my_files' }}">
+                    <i class="bi bi-file-earmark-fill"></i> My Files
+                </a>
+                
+                <div class="nav-section">Communication</div>
+                <a href="{{ url_for('staff.send_email') }}" class="nav-link {{ 'active' if request.endpoint == 'staff.send_email' }}">
+                    <i class="bi bi-envelope-fill"></i> Send Email
+                </a>
+                
+                <div class="nav-section">Account</div>
+                <a href="{{ url_for('staff.my_activity') }}" class="nav-link {{ 'active' if request.endpoint == 'staff.my_activity' }}">
+                    <i class="bi bi-clock-history"></i> My Activity
+                </a>
+                <a href="{{ url_for('staff.my_profile') }}" class="nav-link {{ 'active' if request.endpoint == 'staff.my_profile' }}">
+                    <i class="bi bi-person-fill"></i> My Profile
+                </a>
+            {% endif %}
+            
+            <hr style="border-color: var(--border); margin: 16px 0;">
+            
+            <a href="{{ url_for('auth.logout') }}" class="nav-link">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar">{{ current_user.username[0]|upper }}</div>
+                <div>
+                    <span class="user-name">{{ current_user.username }}</span>
+                    <span class="user-role">{{ current_user.role|upper }} • {{ current_user.department or 'N/A' }}</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+    
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show {{ 'alert-danger-custom' if category == 'danger' else 'alert-success-custom' if category == 'success' else 'alert-warning-custom' if category == 'warning' else 'alert-info-custom' }}">
+                        {{ message }}
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" style="font-size: 10px;"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        {% block content %}{% endblock %}
+    </main>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}My Profile - ThreatGuard{% endblock %}
+{% block content %}
+
+<h2 style="font-weight: 700; margin-bottom: 25px;">👤 My Profile</h2>
+
+<div class="row">
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-person-badge"></i> Personal Information</div>
+            <div class="card-body" style="padding: 30px;">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <div style="width: 70px; height: 70px; background: linear-gradient(135deg, #6366f1, #818cf8); border-radius: 20px; display: inline-flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 28px;">
+                        {{ current_user.username[0]|upper }}
+                    </div>
+                    <h4 style="color: #e2e8f0; margin-top: 12px;">{{ current_user.username }}</h4>
+                    <span class="badge bg-success">Active</span>
+                </div>
+                
+                <table style="width: 100%; color: #e2e8f0;">
+                    <tr><td style="color: #94a3b8; padding: 8px 0;">Employee ID</td><td><strong>{{ current_user.employee_id or 'Not set' }}</strong></td></tr>
+                    <tr><td style="color: #94a3b8; padding: 8px 0;">Email</td><td>{{ current_user.email }}</td></tr>
+                    <tr><td style="color: #94a3b8; padding: 8px 0;">Phone</td><td>{{ current_user.phone or 'Not set' }}</td></tr>
+                    <tr><td style="color: #94a3b8; padding: 8px 0;">Department</td><td><span class="badge bg-primary">{{ current_user.department or 'N/A' }}</span></td></tr>
+                    <tr><td style="color: #94a3b8; padding: 8px 0;">Position</td><td>{{ current_user.position or 'Not set' }}</td></tr>
+                    <tr><td style="color: #94a3b8; padding: 8px 0;">Role</td><td><span class="badge bg-info">{{ current_user.role }}</span></td></tr>
+                    <tr><td style="color: #94a3b8; padding: 8px 0;">Member Since</td><td>{{ current_user.created_at.strftime('%B %d, %Y') }}</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="row" style="margin-bottom: 20px;">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <small>Total Activities</small>
+                    <h2>{{ total_activities }}</h2>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <small>Files Uploaded</small>
+                    <h2 style="color: #6366f1;">{{ total_files }}</h2>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <small>Downloads</small>
+                    <h2 style="color: #f59e0b;">{{ total_downloads }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><i class="bi bi-shield-lock"></i> Security Notice</div>
+            <div class="card-body">
+                <p style="color: #94a3b8; font-size: 14px;">
+                    All your activities on this system are logged and monitored for security purposes.
+                    This includes file access, downloads, emails, and browsing.
+                </p>
+                <p style="color: #94a3b8; font-size: 14px;">
+                    <strong>Monitored actions:</strong>
+                </p>
+                <ul style="color: #94a3b8; font-size: 13px;">
+                    <li>File views and downloads</li>
+                    <li>Cross-department file access</li>
+                    <li>After-hours activity</li>
+                    <li>External email communication</li>
+                    <li>File uploads and modifications</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

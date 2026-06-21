@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Alerts - ThreatGuard{% endblock %}
+{% block content %}
+
+<style>
+    .risk-score-text {
+        font-weight: 700;
+        min-width: 40px;
+    }
+
+    .risk-score-high {
+        color: #ef4444;
+    }
+
+    .risk-score-medium {
+        color: #f59e0b;
+    }
+
+    .risk-score-low {
+        color: #22c55e;
+    }
+
+    .risk-bar {
+        flex: 1;
+        background: #0f172a;
+        border-radius: 6px;
+        height: 6px;
+    }
+
+    .risk-bar-fill {
+        height: 100%;
+        border-radius: 6px;
+    }
+
+    .risk-bar-fill-high {
+        background: #ef4444;
+    }
+
+    .risk-bar-fill-medium {
+        background: #f59e0b;
+    }
+
+    .risk-bar-fill-low {
+        background: #22c55e;
+    }
+
+    .severity-pill {
+        color: white;
+        padding: 3px 12px;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .severity-pill-high {
+        background: #ef4444;
+    }
+
+    .severity-pill-medium {
+        background: #f59e0b;
+    }
+
+    .severity-pill-low {
+        background: #22c55e;
+    }
+</style>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+    <div>
+        <h3 style="font-weight: 700;">Threat Alerts</h3>
+        <p style="color: #94a3b8;">AI-detected insider threat alerts with risk scores</p>
+    </div>
+    <div style="display: flex; gap: 10px;">
+        <form method="POST" action="{{ url_for('admin.run_detection_route') }}" style="display: inline;">
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-play-fill"></i> Re-run Detection
+            </button>
+        </form>
+        <form method="POST" action="{{ url_for('admin.clear_alerts') }}" style="display: inline;"
+              onsubmit="return confirm('Delete ALL alerts? This cannot be undone.');">
+            <button type="submit" class="btn btn-outline-custom" style="border-color: #ef4444; color: #ef4444;">
+                <i class="bi bi-trash"></i> Clear All
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body" style="padding: 0;">
+        {% if alerts %}
+        <table class="table" style="margin: 0;">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>User</th>
+                    <th>Department</th>
+                    <th>Risk Score</th>
+                    <th>Severity</th>
+                    <th>Detected</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for alert in alerts %}
+                {% set severity = 'HIGH' if alert.risk_score >= 70 else 'MEDIUM' if alert.risk_score >= 40 else 'LOW' %}
+                {% set severity_class = 'high' if severity == 'HIGH' else 'medium' if severity == 'MEDIUM' else 'low' %}
+                <tr>
+                    <td><strong>#{{ alert.id }}</strong></td>
+                    <td>{{ alert.user.username }}</td>
+                    <td>{{ alert.user.department or 'N/A' }}</td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span class="risk-score-text risk-score-{{ severity_class }}">
+                                {{ "%.0f"|format(alert.risk_score) }}%
+                            </span>
+                            <div class="risk-bar">
+                                <div class="risk-bar-fill risk-bar-fill-{{ severity_class }}" data-width="{{ alert.risk_score|int }}"></div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="severity-pill severity-pill-{{ severity_class }}">
+                            {{ severity }}
+                        </span>
+                    </td>
+                    <td><small>{{ alert.detected_at.strftime('%b %d, %H:%M') }}</small></td>
+                    <td>
+                        <span class="badge bg-{{ 'danger' if alert.status == 'unread' else 'success' }}">
+                            {{ alert.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('admin.alert_detail', alert_id=alert.id) }}" class="btn btn-sm" 
+                           style="background: #6366f1; color: white; border-radius: 6px; padding: 4px 12px; text-decoration: none;">
+                            View Details
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div style="text-align: center; padding: 50px; color: #94a3b8;">
+            <i class="bi bi-shield-check" style="font-size: 60px; color: #22c55e;"></i>
+            <h4 style="margin-top: 15px; color: #e2e8f0;">No Alerts Found</h4>
+            <p>Run detection after activity is generated.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

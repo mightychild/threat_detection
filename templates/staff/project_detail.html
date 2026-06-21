@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }} - ThreatGuard{% endblock %}
+{% block content %}
+
+<style>
+.badge-restricted { background: #ef4444; }
+.badge-dept { background: #6366f1; }
+</style>
+
+<a href="{{ url_for('staff.projects') }}" style="color: #94a3b8;">← All Projects</a>
+
+<div style="display: flex; justify-content: space-between; align-items: start; margin-top: 15px;">
+    <div>
+        <h2 style="font-weight: 700;">📁 {{ project.name }}</h2>
+        <p style="color: #94a3b8;">
+            {{ project.department }} Department
+            {% if is_cross_dept %}
+            <span style="color: #f59e0b;">⚠️ Cross-Department Access</span>
+            {% endif %}
+        </p>
+    </div>
+    <span class="badge {% if is_cross_dept %}badge-restricted{% else %}badge-dept{% endif %}" style="padding: 8px 16px;" title="{{ 'RESTRICTED' if is_cross_dept else project.department }}">
+        {{ 'RESTRICTED' if is_cross_dept else project.department }}
+    </span>
+</div>
+
+{% if project.description %}
+<p style="color: #64748b; margin-bottom: 20px;">{{ project.description }}</p>
+{% endif %}
+
+<!-- Real File Upload Form -->
+<div class="card" style="margin-bottom: 20px;">
+    <div class="card-header">⬆️ Upload File</div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('staff.upload_file', project_id=project.id) }}" enctype="multipart/form-data">
+            <div class="row">
+                <div class="col-md-4">
+                    <label class="form-label">Select File (PDF, DOC, XLS, etc.)</label>
+                    <input type="file" name="file" class="form-control" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Classification</label>
+                    <select name="classification" class="form-select">
+                        <option value="internal">Internal</option>
+                        <option value="confidential">Confidential</option>
+                        <option value="restricted">Restricted</option>
+                    </select>
+                </div>
+                <div class="col-md-3" style="display: flex; align-items: flex-end;">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Upload</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Files List -->
+<div class="card">
+    <div class="card-header">📄 Files ({{ files|length }})</div>
+    <div class="card-body" style="padding: 0;">
+        {% if files %}
+        <table class="table" style="margin: 0;">
+            <thead>
+                <tr>
+                    <th>File</th>
+                    <th>Type</th>
+                    <th>Classification</th>
+                    <th>Size</th>
+                    <th>Uploaded By</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for file in files %}
+                <tr>
+                    <td>
+                        <strong style="color: #e2e8f0;">
+                            {% if file.classification == 'restricted' %}🔒{% elif file.classification == 'confidential' %}🔐{% else %}📄{% endif %}
+                            {{ file.filename }}
+                        </strong>
+                    </td>
+                    <td><span class="badge" style="background: #334155;">{{ file.file_type }}</span></td>
+                    <td>
+                        {% if file.classification == 'restricted' %}
+                        <span class="badge" style="background: #ef4444;">
+                            {{ file.classification.upper() }}
+                        </span>
+                        {% elif file.classification == 'confidential' %}
+                        <span class="badge" style="background: #f59e0b;">
+                            {{ file.classification.upper() }}
+                        </span>
+                        {% else %}
+                        <span class="badge" style="background: #22c55e;">
+                            {{ file.classification.upper() }}
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td><small style="color: #94a3b8;">{{ (file.file_size / 1024)|round(1) }} KB</small></td>
+                    <td><small style="color: #94a3b8;">{{ file.uploader.username if file.uploader else 'Unknown' }}</small></td>
+                    <td>
+                        <a href="{{ url_for('staff.view_file', file_id=file.id) }}" class="btn btn-sm" style="background: #6366f1; color: white; border-radius: 6px; padding: 4px 12px; text-decoration: none;">View</a>
+                        <a href="{{ url_for('staff.download_file', file_id=file.id) }}" class="btn btn-sm" style="background: #f59e0b; color: white; border-radius: 6px; padding: 4px 12px; text-decoration: none;">Download</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div style="text-align: center; padding: 30px; color: #94a3b8;">No files yet. Upload one above.</div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

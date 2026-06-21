@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Viewing Document{% endblock %}
+{% block content %}
+<a href="{{ url_for('staff.documents') }}" style="color: #94a3b8; text-decoration: none;">← Back to Documents</a>
+<h3 style="font-weight: 700; margin-top: 10px;">{{ doc_path }}</h3>
+
+<div class="card" style="margin-top: 20px;">
+    <div class="card-header">
+        Document Content 
+        {% if is_sensitive %}<span class="badge bg-danger">CONFIDENTIAL</span>{% endif %}
+    </div>
+    <div class="card-body">
+        <div style="background: #0f172a; padding: 25px; border-radius: 10px; color: #e2e8f0; font-family: monospace; line-height: 1.6;">
+            ╔══════════════════════════════════════╗<br>
+            ║  COMPANY DOCUMENT                  ║<br>
+            ║  File: {{ doc_path }}{% for i in range(30 - doc_path|length) %} {% endfor %}║<br>
+            ║  Department: {{ current_user.department }}{% for i in range(20 - (current_user.department or '')|length) %} {% endfor %}║<br>
+            ║  Accessed by: {{ current_user.username }}{% for i in range(20 - current_user.username|length) %} {% endfor %}║<br>
+            ║  Time: {{ now.strftime('%H:%M:%S UTC') }}{% for i in range(14) %} {% endfor %}║<br>
+            ╚══════════════════════════════════════╝<br>
+            <br>
+            This access has been logged for security monitoring.<br>
+            All company documents are confidential.
+        </div>
+    </div>
+</div>
+
+{% if is_sensitive or is_cross_dept or is_after_hours %}
+<div style="margin-top: 15px;">
+    {% if is_sensitive %}
+    <div style="background: rgba(239,68,68,0.1); padding: 12px; border-radius: 8px; margin-bottom: 8px; color: #fca5a5; font-size: 14px;">
+        SENSITIVE DOCUMENT - This access has been flagged for security review.
+    </div>
+    {% endif %}
+    {% if is_cross_dept %}
+    <div style="background: rgba(245,158,11,0.1); padding: 12px; border-radius: 8px; margin-bottom: 8px; color: #fcd34d; font-size: 14px;">
+        CROSS-DEPARTMENT ACCESS - You are viewing files outside your department.
+    </div>
+    {% endif %}
+    {% if is_after_hours %}
+    <div style="background: rgba(245,158,11,0.1); padding: 12px; border-radius: 8px; color: #fcd34d; font-size: 14px;">
+        AFTER-HOURS ACCESS - Current time is outside normal working hours (8 AM - 8 PM).
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

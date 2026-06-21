@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}{{ user.username }} - ThreatGuard{% endblock %}
+{% block content %}
+
+<a href="{{ url_for('admin.users') }}" style="color: #94a3b8; text-decoration: none;">← Back to Users</a>
+
+<div style="display: flex; justify-content: space-between; align-items: start; margin-top: 15px;">
+    <div>
+        <h2 style="font-weight: 700;">
+            <div style="width: 50px; height: 50px; background: #6366f1; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 22px; margin-right: 10px; vertical-align: middle;">
+                {{ user.username[0]|upper }}
+            </div>
+            {{ user.username }}
+        </h2>
+        <p style="color: #94a3b8; margin-left: 60px;">
+            {{ user.position or 'No position set' }} • {{ user.department or 'N/A' }}
+        </p>
+    </div>
+    <div>
+        <span class="badge bg-{{ 'success' if user.is_active else 'danger' }}" style="padding: 8px 16px; font-size: 14px;">
+            {{ 'Active' if user.is_active else 'Inactive' }}
+        </span>
+    </div>
+</div>
+
+<div class="row" style="margin-top: 25px;">
+    <!-- Profile Information -->
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-person-badge"></i> Profile Information</div>
+            <div class="card-body" style="padding: 25px;">
+                <table style="width: 100%; color: #e2e8f0;">
+                    <tr>
+                        <td style="color: #94a3b8; padding: 8px 0; width: 120px;">Username</td>
+                        <td><strong>{{ user.username }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td style="color: #94a3b8; padding: 8px 0;">Employee ID</td>
+                        <td>{{ user.employee_id or 'Not set' }}</td>
+                    </tr>
+                    <tr>
+                        <td style="color: #94a3b8; padding: 8px 0;">Email</td>
+                        <td>{{ user.email }}</td>
+                    </tr>
+                    <tr>
+                        <td style="color: #94a3b8; padding: 8px 0;">Phone</td>
+                        <td>{{ user.phone or 'Not set' }}</td>
+                    </tr>
+                    <tr>
+                        <td style="color: #94a3b8; padding: 8px 0;">Department</td>
+                        <td><span class="badge bg-primary">{{ user.department or 'N/A' }}</span></td>
+                    </tr>
+                    <tr>
+                        <td style="color: #94a3b8; padding: 8px 0;">Position</td>
+                        <td>{{ user.position or 'Not set' }}</td>
+                    </tr>
+                    <tr>
+                        <td style="color: #94a3b8; padding: 8px 0;">Role</td>
+                        <td><span class="badge bg-info">{{ user.role }}</span></td>
+                    </tr>
+                    <tr>
+                        <td style="color: #94a3b8; padding: 8px 0;">Joined</td>
+                        <td>{{ user.created_at.strftime('%B %d, %Y') }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity Stats -->
+    <div class="col-md-7">
+        <div class="row" style="margin-bottom: 20px;">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <small>Total Activities</small>
+                    <h2>{{ total_activities }}</h2>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <small>File Accesses</small>
+                    <h2 style="color: #6366f1;">{{ total_file_accesses }}</h2>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <small>Downloads</small>
+                    <h2 style="color: #f59e0b;">{{ total_downloads }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="row" style="margin-bottom: 20px;">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <small>Cross-Dept Access</small>
+                    <h2 class="{{ 'text-danger' if cross_dept > 0 else 'text-success' }}">{{ cross_dept }}</h2>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <small>After-Hours</small>
+                    <h2 class="{{ 'text-danger' if after_hours > 0 else 'text-success' }}">{{ after_hours }}</h2>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <small>Files Uploaded</small>
+                    <h2 style="color: #22c55e;">{{ uploaded_files }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alerts -->
+{% if alerts %}
+<div class="card" style="margin-top: 20px;">
+    <div class="card-header" style="color: #ef4444;"><i class="bi bi-exclamation-triangle"></i> Security Alerts ({{ alerts|length }})</div>
+    <div class="card-body" style="padding: 0;">
+        <table class="table" style="margin: 0;">
+            <thead><tr><th>ID</th><th>Risk Score</th><th>Status</th><th>Detected</th></tr></thead>
+            <tbody>
+                {% for alert in alerts %}
+                <tr>
+                    <td><a href="{{ url_for('admin.alert_detail', alert_id=alert.id) }}" style="color: #818cf8;">#{{ alert.id }}</a></td>
+                    <td><span class="{{ 'text-danger' if alert.risk_score >= 70 else 'text-warning' }}">{{ "%.0f"|format(alert.risk_score) }}%</span></td>
+                    <td><span class="badge bg-{{ 'danger' if alert.status == 'unread' else 'success' }}">{{ alert.status }}</span></td>
+                    <td>{{ alert.detected_at.strftime('%b %d, %H:%M') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<!-- Recent Activity -->
+<div class="card" style="margin-top: 20px;">
+    <div class="card-header"><i class="bi bi-clock-history"></i> Recent Activity</div>
+    <div class="card-body" style="padding: 0;">
+        {% if recent_activities %}
+        <table class="table" style="margin: 0;">
+            <thead><tr><th>Type</th><th>Details</th><th>Time</th></tr></thead>
+            <tbody>
+                {% for a in recent_activities[:10] %}
+                <tr>
+                    <td><span class="badge bg-secondary">{{ a.activity_type }}</span></td>
+                    <td style="font-size: 13px; color: #94a3b8;">{{ a.details[:80] if a.details else '' }}...</td>
+                    <td><small>{{ a.timestamp.strftime('%b %d, %I:%M %p') }}</small></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div style="padding: 30px; text-align: center; color: #94a3b8;">No activity yet.</div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Documents{% endblock %}
+{% block content %}
+<a href="{{ url_for('staff.dashboard') }}" style="color: #94a3b8; text-decoration: none;">← Back to Dashboard</a>
+<h3 style="font-weight: 700; margin-top: 10px;">{{ current_user.department }} Documents</h3>
+<p style="color: #94a3b8;">All file access is logged. Red border = sensitive file.</p>
+
+<div class="row" style="margin-top: 20px;">
+    {% for doc in documents %}
+    <div class="col-md-6" style="margin-bottom: 12px;">
+        <div class="card border-start border-4 {{ 'border-danger' if doc.sensitive else 'border-success' }}">
+            <div class="card-body" style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <strong style="color: #e2e8f0;">{{ doc.name }}</strong>
+                    {% if doc.sensitive %}<span class="badge bg-danger" style="font-size: 10px;">SENSITIVE</span>{% endif %}
+                    <br><small style="color: #94a3b8;">{{ doc.file }}</small>
+                </div>
+                <a href="{{ url_for('staff.view_document', doc_path=doc.file) }}"
+                   class="btn btn-sm {{ 'btn-danger' if doc.sensitive else 'btn-primary' }}"
+                   style="color: white; border-radius: 8px; padding: 6px 16px; text-decoration: none;">
+                    View
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

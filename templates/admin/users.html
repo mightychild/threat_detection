@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Staff Users - ThreatGuard{% endblock %}
+{% block content %}
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+    <div>
+        <h3 style="font-weight: 700;">Staff Users</h3>
+        <p style="color: #94a3b8;">Manage all staff accounts and view their activity</p>
+    </div>
+    <a href="{{ url_for('admin.add_user') }}" class="btn btn-primary">
+        <i class="bi bi-person-plus"></i> Add New Staff
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body" style="padding: 0;">
+        {% if users %}
+        <table class="table" style="margin: 0;">
+            <thead>
+                <tr>
+                    <th>Employee</th>
+                    <th>Contact</th>
+                    <th>Department</th>
+                    <th>Position</th>
+                    <th>Status</th>
+                    <th>Activity</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 36px; height: 36px; background: #6366f1; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 15px;">
+                                {{ user.username[0]|upper }}
+                            </div>
+                            <div>
+                                <a href="{{ url_for('admin.user_detail', user_id=user.id) }}" style="color: #818cf8; text-decoration: none; font-weight: 600;">
+                                    {{ user.username }}
+                                </a>
+                                <br>
+                                <small style="color: #94a3b8;">{{ user.employee_id or 'No ID' }}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <small style="color: #e2e8f0;">{{ user.email }}</small><br>
+                        <small style="color: #94a3b8;">{{ user.phone or 'No phone' }}</small>
+                    </td>
+                    <td><span class="badge bg-primary">{{ user.department or 'N/A' }}</span></td>
+                    <td>{{ user.position or 'N/A' }}</td>
+                    <td>
+                        <span class="badge bg-{{ 'success' if user.is_active else 'danger' }}">
+                            {{ 'Active' if user.is_active else 'Inactive' }}
+                        </span>
+                    </td>
+                    <td>
+                        <small style="color: #94a3b8;">
+                            {{ user.activity_logs|length }} actions
+                        </small>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('admin.user_detail', user_id=user.id) }}" class="btn btn-sm" style="background: #6366f1; color: white; border-radius: 6px; padding: 4px 12px; text-decoration: none;">View</a>
+                        <form method="POST" action="{{ url_for('admin.toggle_user', user_id=user.id) }}" style="display: inline;">
+                            <button type="submit" class="btn btn-sm {% if user.is_active %}bg-danger{% else %}bg-success{% endif %}" style="color: white; border: none; border-radius: 6px; padding: 4px 12px; cursor: pointer;">
+                                {{ 'Deactivate' if user.is_active else 'Activate' }}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div style="text-align: center; padding: 50px; color: #94a3b8;">
+            <i class="bi bi-people" style="font-size: 48px;"></i>
+            <h5 style="margin-top: 15px;">No staff users yet</h5>
+            <a href="{{ url_for('admin.add_user') }}" class="btn btn-primary mt-3">Add First Staff</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

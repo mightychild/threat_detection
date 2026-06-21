@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}My Files - ThreatGuard{% endblock %}
+{% block content %}
+
+<h2 style="font-weight: 700; margin-bottom: 5px;">My Files</h2>
+<p style="color: #94a3b8; margin-bottom: 25px;">Files you've uploaded and accessed</p>
+
+<div class="row">
+    <!-- Uploaded Files -->
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-cloud-upload"></i> Files I Uploaded ({{ uploads|length }})</div>
+            <div class="card-body" style="padding: 0;">
+                {% if uploads %}
+                <table class="table" style="margin: 0;">
+                    <thead><tr><th>File</th><th>Project</th><th>Classification</th><th>Date</th></tr></thead>
+                    <tbody>
+                        {% for file in uploads %}
+                        <tr>
+                            <td>
+                                <a href="{{ url_for('staff.view_file', file_id=file.id) }}" style="color: #818cf8; text-decoration: none;">
+                                    {{ file.filename }}
+                                </a>
+                            </td>
+                            <td><small style="color: #94a3b8;">{{ file.project.name if file.project else 'N/A' }}</small></td>
+                            <td><span class="badge bg-{{ 'danger' if file.classification == 'restricted' else 'warning' if file.classification == 'confidential' else 'success' }}">{{ file.classification }}</span></td>
+                            <td><small>{{ file.uploaded_at.strftime('%b %d, %Y') }}</small></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div style="padding: 40px; text-align: center; color: #94a3b8;">
+                    <i class="bi bi-cloud-upload" style="font-size: 40px;"></i>
+                    <p style="margin-top: 10px;">You haven't uploaded any files yet.</p>
+                    <a href="{{ url_for('staff.projects') }}" class="btn btn-primary btn-sm">Browse Projects</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recently Accessed -->
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-eye"></i> Recently Accessed</div>
+            <div class="card-body" style="padding: 0; max-height: 400px; overflow-y: auto;">
+                {% if accesses %}
+                <table class="table" style="margin: 0;">
+                    <tbody>
+                        {% for access in accesses %}
+                        <tr>
+                            <td>
+                                <small style="color: #e2e8f0;">{{ access.file.filename if access.file else 'Unknown' }}</small>
+                                <br>
+                                <small style="color: #94a3b8; font-size: 11px;">
+                                    {{ access.action|title }} • {{ access.accessed_at.strftime('%b %d, %I:%M %p') }}
+                                </small>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div style="padding: 30px; text-align: center; color: #94a3b8;">No files accessed yet.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
